@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------
+# Data — NOT tracked in git
+#
+# The Zenodo dataset is ~1.7 GB of published, immutable data.
+# It lives on disk (and/or OneDrive), not in the repository.
+# See README.md for where to download it.
+# ---------------------------------------------------------------
+data/
+*.zip
+ActivityDependentDBS_DATA_CODE/
+
+# Large binary / neuro data formats, wherever they turn up
+*.mat
+*.h5
+*.hdf5
+*.nwb
+*.edf
+*.bdf
+*.fif
+*.set
+*.npy
+*.npz
+*.parquet
+*.pkl
+*.pickle
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.so
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# ---------------------------------------------------------------
+# MATLAB
+# ---------------------------------------------------------------
+*.asv
+*.m~
+*.mex*
+slprj/
+
+# ---------------------------------------------------------------
+# Outputs — regenerate these from code, don't commit them
+# ---------------------------------------------------------------
+results/
+figures/
+outputs/
+*.log
+
+# ---------------------------------------------------------------
+# Editors / OS junk
+# ---------------------------------------------------------------
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+~$*
+.DS_Store
