@@ -31,6 +31,9 @@ CLINICAL_FILES = {
 }
 WALKWAY_METRICS_FILE = "PKMAS Walkway Gait Metrics - HP+SP.csv"
 LABEL_COLUMNS = ["GeneralEvent", "ClinicalEvent", "Location"]
+# Raw walkway pressure map per sample, stored as "|"-separated lists of the active sensor cells
+# (x, y, pressure level, foot L/R/Other) - kept as text; only filled in the *_mat tasks.
+WALKWAY_COLUMNS = ["Walkway_X", "Walkway_Y", "WalkwayPressureLevel", "WalkwayFoot"]
 
 # <ID>[ (control)][_<Task>].<ext>, e.g. "NLS207 (control)_HurriedPace_mat.csv", "NLS124.mat",
 # "NLS005s1_TUG.csv" (Version 2 longitudinal sessions carry an s<n> suffix)
@@ -89,7 +92,8 @@ def list_recordings(data_dir: Path = DATA_DIR) -> pd.DataFrame:
 
 
 def load_task(participant: str, task: str, data_dir: Path = DATA_DIR) -> pd.DataFrame:
-    """One task recording at 100 Hz: Time (s), label columns as categories, sensor columns as float32."""
+    """One task recording at 100 Hz: Time (s), label columns as categories, walkway columns as text,
+    other sensor columns as float32."""
     recordings = list_recordings(data_dir)
     match = recordings[(recordings.participant == participant) & (recordings.task == task)]
     if match.empty:
@@ -100,7 +104,7 @@ def load_task(participant: str, task: str, data_dir: Path = DATA_DIR) -> pd.Data
     for col in df.columns:
         if col in LABEL_COLUMNS:
             df[col] = df[col].fillna("unlabeled").astype("category")
-        elif col != "Time":
+        elif col not in WALKWAY_COLUMNS and col != "Time":
             df[col] = pd.to_numeric(df[col], errors="coerce").astype(np.float32)
     return df
 

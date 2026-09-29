@@ -55,6 +55,8 @@ the folder layout below is the same on every machine.
 | `inspect_fogstar.py` | Structure, timing, missing data, label and per-participant summary of the FoG-STAR dataset (download the 5 files from [Zenodo 17838806](https://zenodo.org/records/17838806) into `data/FoG-STAR/`) |
 | `inspect_zhang2022.py` | Per-task summary of the filtered Zhang/Li et al. 2022 FoG dataset (EEG+EMG+IMU+SC, 500 Hz) in `data/Zhang2022-filtered/` → `results/zhang2022/task_summary.csv` |
 | `load_weargait.py` | WearGait-PD loader: clinical tables, index of all task recordings, one task as a DataFrame, PKMAS walkway gait metrics as a feature table. Run it for a summary of what's available |
+| `healthy_like_score.py` | First healthy-like score P_H on the WearGait-PD PKMAS walking metrics (PD vs control, grouped CV), validated against MDS-UPDRS III / H&Y → `results/healthy_like/`, `figures/healthy_like_pkmas.png` |
+| `imu_features.py` | Activity-specific features (walk, turn, sit-to-stand, turn-to-sit) from the raw WearGait-PD recordings: gait timing from the insole foot contacts, trunk and arm features from the IMUs → `results/weargait_imu_features.csv` (+ sensor inventory, label durations). `--limit N` for a quick test |
 | `download_weargait.py` | Downloads the WearGait-PD Version 1 task CSVs (or your Synapse download cart) with your own Synapse token, straight into the organized layout |
 | `organize_weargait.py` | Sorts WearGait-PD downloads into a Synapse-like folder layout (dry run by default, `--apply`, `--undo`) |
 | `matlab/inspect_weargait.m` | Tasks per participant and activity/clinical label counts for the WearGait-PD per-participant `.mat` files in `data/WearGait-PD/` |
@@ -89,6 +91,8 @@ data/WearGait-PD/
 
 | Notebook | What it shows |
 |---|---|
+| `02_healthy_like_score_pkmas.ipynb` | Healthy-like score P_H on the WearGait-PD PKMAS walking metrics: participants and confounders (age, sex, site), feature analysis per site, classifier results, P_H vs MDS-UPDRS III / H&Y / DBS. Loads `results/healthy_like/` (run `code/healthy_like_score.py` first, or set `RECOMPUTE = True`) |
+| `03_imu_features_weargait.ipynb` | Raw WearGait-PD recordings: sensor availability, activity labels, activity-specific features PD vs controls, and a check of the insole gait features against the walkway (PKMAS). Run `code/imu_features.py` first |
 | `01_dataset_overview.ipynb` | Dataset map, raw LFP, signal → features, the authors' trained models (structure, input/output dimensions), model output on P4, what other data exists and why it can't be used for fusion yet |
 
 Before opening it, run once: `code\with_neuropd_env.bat code\extract_authors_models.py`. Select the project
