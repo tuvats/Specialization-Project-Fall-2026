@@ -1,0 +1,16 @@
+# Python 3.10+ (developed on 3.13). Versions of the numerical packages are pinned so that both of
+# us get identical results - e.g. a different scikit-learn/mne version shifts decoder CV scores by ~0.01.
+numpy==2.5.2
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.0
+mne==1.13.2
+statsmodels==0.15.0
+feature_engine==1.9.4
+matplotlib==3.10.3
+seaborn==0.13.2
+openpyxl==3.1.5
+synapseclient==4.13.0  # only for code/download_weargait.py
+jupyter
+ipykernel
+opencv-python
