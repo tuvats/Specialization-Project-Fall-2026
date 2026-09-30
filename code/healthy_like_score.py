@@ -61,6 +61,7 @@ KEY_FEATURES = [
     "Total D. Support % | Mean", "Stride Time (sec.) | %CV", "Stride Length (cm.) | %CV",
     "Step Length (cm.) | Mean - ASI", "Stance Time (sec.) | Mean - ASI", "Mean eGVI",
 ]
+GAIT_ITEMS = ["MDSUPDRS_3-10", "MDSUPDRS_3-11", "MDSUPDRS_3-12"]
 MAX_MISSING = 0.3
 N_REPEATS, N_FOLDS = 10, 5
 MATCH_CALIPER_YEARS = 5
@@ -82,6 +83,8 @@ def clinical_covariates() -> pd.DataFrame:
         "age": age,
         "male": (c["Sex"].str.strip() == "Male").astype(float),
         "updrs3": part3.sum(axis=1, min_count=part3.shape[1]),  # NaN unless all items are present
+        # gait-related items: 3.10 gait, 3.11 freezing of gait, 3.12 postural stability (0-12)
+        "updrs3_gait": part3[GAIT_ITEMS].sum(axis=1, min_count=len(GAIT_ITEMS)),
         "hoehn_yahr": pd.to_numeric(c["Modified Hoehn & Yahr Score"], errors="coerce"),
         "dbs": c["DBS?"].str.strip().map({"Yes": 1.0, "No": 0.0}),
     })
@@ -211,7 +214,7 @@ def variants(gait: list[str]) -> dict[str, tuple[list[str], str | None, bool]]:
 
 def run_all(df: pd.DataFrame, gait: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Metrics for every task x variant x model, and out-of-fold P_H (logistic regression) per row."""
-    keep = ["participant", "task", "group", "healthy", "site", "age", "male", "updrs3", "hoehn_yahr", "dbs"]
+    keep = ["participant", "task", "group", "healthy", "site", "age", "male", "updrs3", "updrs3_gait", "hoehn_yahr", "dbs"]
     metric_rows, score_rows = [], []
     for task in TASKS:
         task_df = df[df.task == task].reset_index(drop=True)
@@ -247,7 +250,10 @@ def validate(scores: pd.DataFrame) -> pd.DataFrame:
     for task, s in scores.groupby("task"):
         pd_rows = s[s.healthy == 0]
         for label, sub, col in [("UPDRS-III, all", s, "updrs3"), ("UPDRS-III, PD only", pd_rows, "updrs3"),
+                                ("UPDRS-III gait items, PD only", pd_rows, "updrs3_gait"),
                                 ("Hoehn & Yahr, PD", pd_rows, "hoehn_yahr")]:
+            if col not in sub:
+                continue
             ok = sub[[col, "P_H"]].dropna()
             rho, p = spearmanr(ok[col], ok["P_H"])
             rows.append({"task": task, "check": f"Spearman P_H vs {label}", "n": len(ok), "value": rho, "p": p})
