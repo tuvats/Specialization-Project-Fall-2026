@@ -58,6 +58,8 @@ the folder layout below is the same on every machine.
 | `healthy_like_score.py` | First healthy-like score P_H on the WearGait-PD PKMAS walking metrics (PD vs control, grouped CV), validated against MDS-UPDRS III / H&Y → `results/healthy_like/`, `figures/healthy_like_pkmas.png` |
 | `healthy_like_imu.py` | Activity-dependent healthy-like score P_H(x, a) from the IMU/insole features (walk, turn, sit-to-stand, turn-to-sit, all combined), raw and age/sex/site-normative, validated per site and against H&Y / MDS-UPDRS III (+ gait items) → `results/healthy_like/imu_*.csv` |
 | `imu_features.py` | Activity-specific features (walk, turn, sit-to-stand, turn-to-sit) from the raw WearGait-PD recordings: gait timing from the insole foot contacts, trunk and arm features from the IMUs → `results/weargait_imu_features.csv` (+ sensor inventory, label durations). `--limit N` for a quick test |
+| `matlab/export_dabi.m` | Exports the time-aligned DABI recordings (Louie et al. 2026; `data/DABI-Louie2026/`, unzipped from DABI project F3RE38A785JW) to CSV per recording: LFP, implant accelerometer, Delsys EMG/IMU/FSR/goniometers, Xsens, gait events, adaptive-DBS state |
+| `load_dabi.py` | Loads the exported DABI recordings (sessions, overlaps, gait events limited to each recording) |
 | `download_weargait.py` | Downloads the WearGait-PD Version 1 task CSVs (or your Synapse download cart) with your own Synapse token, straight into the organized layout |
 | `organize_weargait.py` | Sorts WearGait-PD downloads into a Synapse-like folder layout (dry run by default, `--apply`, `--undo`) |
 | `matlab/inspect_weargait.m` | Tasks per participant and activity/clinical label counts for the WearGait-PD per-participant `.mat` files in `data/WearGait-PD/` |
@@ -93,6 +95,7 @@ data/WearGait-PD/
 | Notebook | What it shows |
 |---|---|
 | `02_healthy_like_score_pkmas.ipynb` | Healthy-like score P_H on the WearGait-PD PKMAS walking metrics: participants and confounders (age, sex, site), feature analysis per site, classifier results, P_H vs MDS-UPDRS III / H&Y / DBS. Loads `results/healthy_like/` (run `code/healthy_like_score.py` first, or set `RECOMPUTE = True`) |
+| `05_dabi_overview.ipynb` | DABI (Louie et al. 2026): recordings and sessions, all signals of one recording on one time axis, gait-cycle-locked LFP/EMG, adaptive-DBS amplitude during walking, gait outcome tables. Run `matlab/export_dabi.m` first |
 | `04_healthy_like_score_activities.ipynb` | P_H per activity: AUC overall and per site, correlation with disease severity, main features per activity, agreement between activities. Loads `results/healthy_like/imu_*.csv` (run `code/healthy_like_imu.py` first, or set `RECOMPUTE = True`) |
 | `03_imu_features_weargait.ipynb` | Raw WearGait-PD recordings: sensor availability, activity labels, activity-specific features PD vs controls, and a check of the insole gait features against the walkway (PKMAS). Run `code/imu_features.py` first |
 | `01_dataset_overview.ipynb` | Dataset map, raw LFP, signal → features, the authors' trained models (structure, input/output dimensions), model output on P4, what other data exists and why it can't be used for fusion yet |
