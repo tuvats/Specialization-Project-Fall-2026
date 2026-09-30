@@ -1,10 +1,10 @@
 """
 Activity-dependent healthy-like score, P_H(x, a) = P(healthy-like | x, a), from the IMU/insole
-features of the raw WearGait-PD recordings (code/imu_features.py).
+features of the raw WearGait-PD recordings (code/weargait/imu_features.py).
 
 For each activity a (walking at comfortable and fast speed, turning, sit-to-stand, turn-to-sit),
 and for all activities combined (features of every activity side by side), the same pipeline as
-for the PKMAS walkway metrics (code/healthy_like_score.py):
+for the PKMAS walkway metrics (code/weargait/healthy_like_score.py):
   - raw features, or deviations from an age/sex/site-matched healthy reference ("normative")
   - logistic regression and Random Forest, 5-fold CV grouped by participant, repeated 10x
   - P_H = out-of-fold probability of being a control
@@ -15,7 +15,7 @@ Per participant, an activity's features are the median over the tasks it occurs 
 in SelfPace, HurriedPace, SelfPace_matTURN and TUG).
 
 Usage:
-    .venv\\Scripts\\python code\\healthy_like_imu.py
+    .venv\\Scripts\\python code\\weargait\\healthy_like_imu.py
 Outputs: results/healthy_like/imu_metrics.csv, imu_scores.csv
 """
 
@@ -28,7 +28,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import healthy_like_score as hls  # noqa: E402
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[2]
 FEATURES_PATH = PROJECT / "results" / "weargait_imu_features.csv"
 OUT_DIR = hls.OUT_DIR
 

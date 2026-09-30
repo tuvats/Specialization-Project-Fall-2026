@@ -7,7 +7,7 @@
 % IMU_mag, IMU_velInc, IMU_orient. MATLAB timetables cannot be read by Python's scipy.
 %
 % Run from the project root:
-%   matlab -batch "addpath('code/matlab'); cd('data/WearGait-PD'); inspect_weargait"
+%   matlab -batch "addpath('code/weargait'); cd('data/WearGait-PD'); inspect_weargait"
 % (not run(...): run() switches to the script's own folder and would find no .mat files)
 
 tasks = {'Balance','SelfPace','SelfPace_mat','SelfPace_matTURN','HurriedPace','HurriedPace_mat','TUG','TandemGait'};

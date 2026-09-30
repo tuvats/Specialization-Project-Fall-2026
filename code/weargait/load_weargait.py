@@ -1,7 +1,7 @@
 """
 Find and load WearGait-PD data (Synapse syn52540892; 100 PD + 85 controls, 13 IMUs + insoles +
 walkway at 100 Hz) from data/WearGait-PD/, whatever the local folder layout - files are located by
-name, so new downloads can be dropped in anywhere below that folder (code/organize_weargait.py
+name, so new downloads can be dropped in anywhere below that folder (code/weargait/organize_weargait.py
 sorts them into a Synapse-like layout).
 
 File naming on Synapse:
@@ -13,7 +13,7 @@ File naming on Synapse:
   reliable, and some control files carry a " (control)" suffix.
 
 Usage:
-    .venv\\Scripts\\python code\\load_weargait.py      # summary of what is available locally
+    .venv\\Scripts\\python code\\weargait\\load_weargait.py      # summary of what is available locally
 """
 
 import re
@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "WearGait-PD"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "WearGait-PD"
 FS = 100.0
 
 CLINICAL_FILES = {

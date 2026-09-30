@@ -21,8 +21,8 @@ Each segment gives one feature vector; the output keeps the median over a partic
 (per task and activity), with the number of segments and total duration.
 
 Usage (from the project root; ~1 file per participant x task is read, only the needed columns):
-    .venv\\Scripts\\python code\\imu_features.py            # -> results/weargait_imu_features.csv
-    .venv\\Scripts\\python code\\imu_features.py --limit 5  # quick test on 5 participants
+    .venv\\Scripts\\python code\\weargait\\imu_features.py            # -> results/weargait_imu_features.csv
+    .venv\\Scripts\\python code\\weargait\\imu_features.py --limit 5  # quick test on 5 participants
 """
 
 import argparse
@@ -36,7 +36,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from load_weargait import list_recordings  # noqa: E402
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[2]
 OUT_PATH = PROJECT / "results" / "weargait_imu_features.csv"
 FS = 100.0
 

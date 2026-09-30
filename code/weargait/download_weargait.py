@@ -7,10 +7,10 @@ is read from the SYNAPSE_AUTH_TOKEN environment variable or typed in hidden at t
 never stored by this script. Never commit a token.
 
 Usage (from the project root):
-    .venv\\Scripts\\python code\\download_weargait.py           # Version 1 task CSVs, PD + controls (~10 GB)
-    .venv\\Scripts\\python code\\download_weargait.py --only PD # just one group
-    .venv\\Scripts\\python code\\download_weargait.py --cart    # whatever is in your Synapse download cart
-    .venv\\Scripts\\python code\\download_weargait.py --fix-names  # only restore file names (no login)
+    .venv\\Scripts\\python code\\weargait\\download_weargait.py           # Version 1 task CSVs, PD + controls (~10 GB)
+    .venv\\Scripts\\python code\\weargait\\download_weargait.py --only PD # just one group
+    .venv\\Scripts\\python code\\weargait\\download_weargait.py --cart    # whatever is in your Synapse download cart
+    .venv\\Scripts\\python code\\weargait\\download_weargait.py --fix-names  # only restore file names (no login)
 
 Synapse stores many files under lowercase names (nls002_hurriedpace.csv) although they are listed
 as NLS002_HurriedPace.csv; after downloading, names are restored to the listed ones so that the
@@ -31,7 +31,7 @@ from pathlib import Path
 import synapseclient
 import synapseutils
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "WearGait-PD"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "WearGait-PD"
 
 # Synapse folder IDs of the Version 1 (cross-sectional) task CSVs
 CSV_FOLDERS = {
@@ -99,7 +99,7 @@ def download_cart(syn: synapseclient.Synapse) -> None:
     target.mkdir(parents=True, exist_ok=True)
     manifest = syn.get_download_list(downloadLocation=str(target))
     print(f"\nDownloaded the download-cart contents to {target}\nManifest: {manifest}")
-    print("Now sort them with:  .venv\\Scripts\\python code\\organize_weargait.py --apply")
+    print("Now sort them with:  .venv\\Scripts\\python code\\weargait\\organize_weargait.py --apply")
 
 
 def main() -> None:

@@ -14,7 +14,7 @@
 %         data/DABI-Louie2026/export/recordings.csv   one row per recording (patient, start time, durations, ...)
 %
 % Run from the project root:
-%   matlab -batch "addpath('code/matlab'); export_dabi"
+%   matlab -batch "addpath('code/dabi'); export_dabi"
 
 root = fullfile('data', 'DABI-Louie2026');
 out_root = fullfile(root, 'export');

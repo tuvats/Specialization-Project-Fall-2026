@@ -23,10 +23,10 @@ Healthy reference / confounders (controls at JHOC are ~13 years older than the p
 Validation of P_H: AUC within each site; Spearman correlation with MDS-UPDRS III and Hoehn & Yahr
 within PD; DBS vs no DBS. Site is inferred from the ID prefix (W* = Seattle VA, else JHOC).
 
-The analysis with plots and discussion is in notebooks/02_healthy_like_score_pkmas.ipynb.
+The analysis with plots and discussion is in notebooks/weargait/01_healthy_like_score_pkmas.ipynb.
 
 Usage:
-    .venv\\Scripts\\python code\\healthy_like_score.py
+    .venv\\Scripts\\python code\\weargait\\healthy_like_score.py
 Outputs: results/healthy_like/pkmas_scores.csv, pkmas_metrics.csv; figures/healthy_like_pkmas.png
 """
 
@@ -49,7 +49,7 @@ from sklearn.preprocessing import StandardScaler
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from load_weargait import load_clinical, load_walkway_metrics  # noqa: E402
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[2]
 OUT_DIR = PROJECT / "results" / "healthy_like"
 FIG_PATH = PROJECT / "figures" / "healthy_like_pkmas.png"
 

@@ -16,9 +16,9 @@ the right place are left alone, so it can be re-run after adding new downloads a
 data/WearGait-PD/.
 
 Usage (from the project root):
-    .venv\\Scripts\\python code\\organize_weargait.py            # dry run: show planned moves
-    .venv\\Scripts\\python code\\organize_weargait.py --apply    # move, log to organize_log.csv
-    .venv\\Scripts\\python code\\organize_weargait.py --undo     # move back using the log
+    .venv\\Scripts\\python code\\weargait\\organize_weargait.py            # dry run: show planned moves
+    .venv\\Scripts\\python code\\weargait\\organize_weargait.py --apply    # move, log to organize_log.csv
+    .venv\\Scripts\\python code\\weargait\\organize_weargait.py --undo     # move back using the log
 """
 
 import argparse

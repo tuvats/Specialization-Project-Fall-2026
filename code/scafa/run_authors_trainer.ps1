@@ -8,14 +8,14 @@ P4 settings (one hemisphere; 7-70 Hz for LEFT, 15-70 Hz for RIGHT), copies the
 and runs the trainer in the old NeuroPDdecoder env via with_neuropd_env.bat.
 
 Usage (from the project root):
-    .\code\run_authors_trainer.ps1 -Therapy OFF -Channel LEFT
+    .\code\scafa\run_authors_trainer.ps1 -Therapy OFF -Channel LEFT
 #>
 param(
     [ValidateSet("OFF", "ON")] [string]$Therapy = "OFF",
     [ValidateSet("LEFT", "RIGHT")] [string]$Channel = "LEFT"
 )
 
-$Project = Split-Path -Parent $PSScriptRoot
+$Project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Decoder = Join-Path $Project "data\ActivityDependentDBS_DATA_CODE\2_CODE\DECODER"
 $FifDir = Join-Path $Decoder "Data\P4\$Therapy\fif"
 $WorkDir = Join-Path $Project "results\authors_trainer\P4_${Therapy}_$Channel"
@@ -40,7 +40,7 @@ Set-Content -Path (Join-Path $WorkDir "config_run.py") -Value $cfg -Encoding asc
 # trainer.py imports the config by module name, so run from its folder and pass the name without .py
 $env:PYTHONPATH = "$(Join-Path $Decoder 'src');$WorkDir"
 Push-Location $WorkDir
-cmd /c "`"$Project\code\with_neuropd_env.bat`" -W ignore `"$Decoder\src\pycnbi\decoder\trainer.py`" config_run > trainer.log 2>&1"
+cmd /c "`"$Project\code\scafa\with_neuropd_env.bat`" -W ignore `"$Decoder\src\pycnbi\decoder\trainer.py`" config_run > trainer.log 2>&1"
 Pop-Location
 
 $ours = Join-Path $WorkDir "classifier\cv_result.txt"

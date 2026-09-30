@@ -4,7 +4,7 @@ structure, signal quality, sampling/timing, label distributions and how much dat
 participant / task / activity - the same questions we asked of the activity-dependent DBS dataset.
 
 Expects the Zenodo files in data/FoG-STAR/ (see README). Usage:
-    .venv\\Scripts\\python code\\inspect_fogstar.py
+    .venv\\Scripts\\python code\\other\\inspect_fogstar.py
 """
 
 from pathlib import Path
@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "FoG-STAR"
+DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "FoG-STAR"
 FS = 60.0
 
 ACTIVITIES = {1: "Walk", 2: "Sit", 3: "Stand", 4: "Sit-to-stand", 5: "Stand-to-sit", 6: "Turn-right", 7: "Turn-left"}

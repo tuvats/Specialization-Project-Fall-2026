@@ -5,7 +5,7 @@ which IMUs are present, missing/constant channels, and signal ranges per modalit
 
 Expects the unzipped download in data/Zhang2022-filtered/ ("Filtered Data/<patient>/[OFF_n/]task_n.txt").
 Usage:
-    .venv\\Scripts\\python code\\inspect_zhang2022.py            # writes results/zhang2022/task_summary.csv
+    .venv\\Scripts\\python code\\other\\inspect_zhang2022.py            # writes results/zhang2022/task_summary.csv
 """
 
 from pathlib import Path
@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT / "data" / "Zhang2022-filtered" / "Filtered Data"
 OUT_DIR = PROJECT / "results" / "zhang2022"
 FS = 500.0

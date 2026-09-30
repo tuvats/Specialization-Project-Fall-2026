@@ -16,14 +16,14 @@ Per recording (data/DABI-Louie2026/export/<recording>/), all on one time axis t_
 Some recordings overlap in time (e.g. P2_file3 lies within P2_file4): recordings() flags them.
 
 Usage:
-    .venv\\Scripts\\python code\\load_dabi.py      # overview of the exported recordings
+    .venv\\Scripts\\python code\\dabi\\load_dabi.py      # overview of the exported recordings
 """
 
 from pathlib import Path
 
 import pandas as pd
 
-EXPORT_DIR = Path(__file__).resolve().parents[1] / "data" / "DABI-Louie2026" / "export"
+EXPORT_DIR = Path(__file__).resolve().parents[2] / "data" / "DABI-Louie2026" / "export"
 LFP_CHANNELS = {"key0": "GPi +2-0", "key1": "GPi +3-1", "key2": "cortex +9-8", "key3": "cortex +11-10"}
 SESSION_GAP_MIN = 30
 

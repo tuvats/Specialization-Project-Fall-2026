@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 DATA_ROOT = (
-    Path(__file__).resolve().parents[1]
+    Path(__file__).resolve().parents[2]
     / "data"
     / "ActivityDependentDBS_DATA_CODE"
     / "1_DATA_and_SCRIPTS"

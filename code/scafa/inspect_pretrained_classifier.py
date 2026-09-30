@@ -7,7 +7,7 @@ These were pickled with scikit-learn 0.23.2 - modern scikit-learn (this project'
 This script must be run with the old NeuroPDdecoder conda environment's own
 python.exe, not the project's .venv:
 
-    <path-to>\\NeuroPDdecoder\\python.exe code\\inspect_pretrained_classifier.py [path-to-classifier-64bit.pkl]
+    <path-to>\\NeuroPDdecoder\\python.exe code\\scafa\\inspect_pretrained_classifier.py [path-to-classifier-64bit.pkl]
 
 Default target: FIG3_Decoder/DATA/PD1/classifier_OFF/classifier-64bit.pkl
 """
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 DEFAULT_CLASSIFIER = (
-    Path(__file__).resolve().parents[1]
+    Path(__file__).resolve().parents[2]
     / "data" / "ActivityDependentDBS_DATA_CODE" / "1_DATA_and_SCRIPTS"
     / "FIG3_Decoder" / "DATA" / "PD1" / "classifier_OFF" / "classifier-64bit.pkl"
 )

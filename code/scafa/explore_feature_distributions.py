@@ -23,7 +23,7 @@ import pandas as pd
 
 from load_gait_kinematics import load_all_gait_cycles
 
-FIGURES_DIR = Path(__file__).resolve().parents[1] / "figures"
+FIGURES_DIR = Path(__file__).resolve().parents[2] / "figures"
 
 META_COLUMNS = {
     "group", "participant", "side", "session", "cycle_index",

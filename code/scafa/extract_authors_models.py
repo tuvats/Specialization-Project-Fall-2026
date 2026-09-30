@@ -1,12 +1,12 @@
 """
 Extract the structure and input/output dimensions of the authors' trained decoders, and the
 outputs of the trained P4 decoders on P4's own recordings, into plain files that the project
-.venv (and notebooks/01_dataset_overview.ipynb) can read.
+.venv (and notebooks/scafa/01_dataset_overview.ipynb) can read.
 
 The classifier-64bit.pkl files were pickled with scikit-learn 0.23.2 and only load in the
 authors' NeuroPDdecoder env, so run this with:
 
-    code\\with_neuropd_env.bat code\\extract_authors_models.py
+    code\\scafa\\with_neuropd_env.bat code\\scafa\\extract_authors_models.py
 
 Outputs (results/authors_models/):
   model_summary.json
@@ -34,7 +34,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from replicate_lfp_decoder import CLASSES, DECODER_DATA, load_epochs  # noqa: E402
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[2]
 DATASET = PROJECT / "data" / "ActivityDependentDBS_DATA_CODE"
 FIG3_DATA = DATASET / "1_DATA_and_SCRIPTS" / "FIG3_Decoder" / "DATA"
 DECODER_ROOT = DATASET / "2_CODE" / "DECODER" / "Data"

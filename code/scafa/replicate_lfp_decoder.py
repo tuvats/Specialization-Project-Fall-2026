@@ -34,7 +34,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from sklearn.model_selection import StratifiedShuffleSplit
 
 DECODER_DATA = (
-    Path(__file__).resolve().parents[1]
+    Path(__file__).resolve().parents[2]
     / "data" / "ActivityDependentDBS_DATA_CODE" / "2_CODE" / "DECODER" / "Data" / "P4"
 )
 

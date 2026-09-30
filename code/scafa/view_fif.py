@@ -4,9 +4,9 @@ sampling rate, duration, activity events), optionally export the signal and
 events to CSV, and optionally open MNE's interactive signal browser.
 
 Usage (from the project root):
-    .venv\\Scripts\\python code\\view_fif.py <file.fif>            # summary only
-    .venv\\Scripts\\python code\\view_fif.py <file.fif> --csv      # + CSV export to results/fif_csv/
-    .venv\\Scripts\\python code\\view_fif.py <file.fif> --plot     # + interactive plot
+    .venv\\Scripts\\python code\\scafa\\view_fif.py <file.fif>            # summary only
+    .venv\\Scripts\\python code\\scafa\\view_fif.py <file.fif> --csv      # + CSV export to results/fif_csv/
+    .venv\\Scripts\\python code\\scafa\\view_fif.py <file.fif> --plot     # + interactive plot
 """
 
 import argparse
@@ -15,7 +15,7 @@ from pathlib import Path
 import mne
 import pandas as pd
 
-CSV_DIR = Path(__file__).resolve().parents[1] / "results" / "fif_csv"
+CSV_DIR = Path(__file__).resolve().parents[2] / "results" / "fif_csv"
 
 # Union of the trigger definitions in 2_CODE/DECODER/src/Triggerdef/ used for P3/P4.
 EVENT_NAMES = {1: "REST", 2: "STIM/MED", 3: "WALK", 7: "STAND"}
