@@ -8,6 +8,7 @@
 data/
 *.zip
 ActivityDependentDBS_DATA_CODE/
+FOG-STAR/
 
 # Large binary / neuro data formats, wherever they turn up
 *.mat
