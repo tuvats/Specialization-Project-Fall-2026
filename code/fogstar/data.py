@@ -116,7 +116,7 @@ def full_table():
 
 
 def outer_folds(groups, n_splits=5):
-    """Participant folds identical to notebook 06 (``GroupKFold(5)``), saved to disk."""
+    """Participant folds identical to notebook 05 (``GroupKFold(5)``), saved to disk."""
     groups = np.asarray(groups)
     splits = list(GroupKFold(n_splits=n_splits).split(groups, groups, groups))
     assignment = {}
@@ -130,7 +130,7 @@ def outer_folds(groups, n_splits=5):
 
 
 def detection_dataset():
-    """Windows used for detection (fog_share > 0.5 -> 1, == 0 -> 0), as in notebook 06.
+    """Windows used for detection (fog_share > 0.5 -> 1, == 0 -> 0), as in notebook 05.
 
     Returns ``data`` (feature table rows plus ``y``), ``features``, raw windows
     ``X_raw`` aligned with ``data`` and the five shared participant folds.

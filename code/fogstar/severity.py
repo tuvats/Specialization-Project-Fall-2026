@@ -1,4 +1,4 @@
-"""FoG severity estimation with and without activity context (notebook 07).
+"""FoG severity estimation with and without activity context (notebook 10).
 
 Severity is FoG-STAR's per-sample grade, treated as ordinal:
 1 = shuffling < 2 = trembling < 3 = akinesia. A window is a FoG window when
@@ -45,7 +45,7 @@ def make_svm(random_state=0):
 
 
 def make_activity_rf():
-    """Activity classifier of notebooks 03/05."""
+    """Activity classifier of notebooks 03/S2."""
     return RandomForestClassifier(n_estimators=100, class_weight="balanced", min_samples_leaf=2,
                                   n_jobs=-1, random_state=0)
 

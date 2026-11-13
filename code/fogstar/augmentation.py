@@ -4,7 +4,7 @@ Every function takes an array of shape (n_windows, n_samples, 24) with the
 channel order of ``data.SIGNAL_COLUMNS`` (per sensor: acc xyz, gyro xyz) and
 returns a new array; the input is never modified. Missing samples (NaN) stay
 missing. Functions follow Um et al. (2017). ``rotation`` and ``jitter``
-reproduce ``DA_Rotation`` / ``DA_Jitter`` from notebook 05 for the array layout.
+reproduce ``DA_Rotation`` / ``DA_Jitter`` from notebook S2 for the array layout.
 
 Use augmentations on TRAINING windows only.
 """

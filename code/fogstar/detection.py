@@ -1,7 +1,7 @@
 """FoG detection: metrics, feature models, CV loop and a configurable 1D CNN.
 
 ``detection_metrics``, ``fog_probability``, ``sample_weights`` and the
-window normalization come from notebook 06_model_comparison; ``CNNDetector``
+window normalization come from notebook 05; ``CNNDetector``
 generalizes its ``RawWindowCNN`` so that training, normalization, architecture,
 input channels, hybrid features and augmentation can be ablated one at a time.
 """
@@ -77,7 +77,7 @@ def run_cv(estimator, X, y, groups, splits, fit_groups=False, inner_threshold=Fa
     ``X`` may be a DataFrame (feature models) or array (CNN). With
     ``inner_threshold`` the 80 %-sensitivity threshold is chosen per fold on
     out-of-fold predictions of the TRAINING participants (nested GroupKFold(4)),
-    as in notebook 06_fog_detection; this costs 4 extra fits per fold.
+    as in notebook S1; this costs 4 extra fits per fold.
     Returns (probability, per-row threshold, per-fold DataFrame).
     """
     y = np.asarray(y)
@@ -113,7 +113,7 @@ def run_cv(estimator, X, y, groups, splits, fit_groups=False, inner_threshold=Fa
 def baseline_detection_oof(force=False):
     """Cached out-of-fold RF and SVM probabilities on the shared detection folds.
 
-    Also serves as a regression check against notebook 06_model_comparison
+    Also serves as a regression check against notebook 05
     (pooled AUC RF 0.871, SVM 0.884).
     """
     path = RESULTS_DIR / "detection_oof_baselines.csv"
@@ -171,12 +171,12 @@ class CNNDetector(ClassifierMixin, BaseEstimator):
 
     Parameters (ablation switches)
     ------------------------------
-    norm : "window"  per-window/per-channel z-score (notebook 06 baseline)
+    norm : "window"  per-window/per-channel z-score (notebook 05 baseline)
            "global"  per-channel standardization with training-set statistics
            "window+stats" per-window z-score plus each channel's window mean and
                      log-std as extra constant channels (keeps amplitude info)
-    arch : "baseline" (notebook 06), "deep" (3 conv blocks, BN, GAP), "light"
-    epoch_mode : "first"  epochs from the first eligible inner split (notebook 06)
+    arch : "baseline" (notebook 05), "deep" (3 conv blocks, BN, GAP), "light"
+    epoch_mode : "first"  epochs from the first eligible inner split (notebook 05)
                  "median" median best epoch over all inner GroupKFold(4) splits
                  "ensemble" average the inner-fold models (best weights restored)
     sensors : tuple of sensor names used as input channels

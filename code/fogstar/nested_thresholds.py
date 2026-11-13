@@ -1,10 +1,10 @@
-"""Nested 80 %-sensitivity thresholds for the improved detectors (notebook 10).
+"""Nested 80 %-sensitivity thresholds for the improved detectors (notebook 11).
 
 For every outer fold of the shared detection folds, each detector is refitted
 with an inner GroupKFold(4) over the TRAINING participants only. The inner
 out-of-fold probabilities of the training windows give the threshold at which
 80 % of the training FoG windows are detected; that threshold is then applied
-to the outer test fold. This is the procedure of notebook 06_fog_detection and
+to the outer test fold. This is the procedure of notebook S1 and
 ``detection.run_cv(inner_threshold=True)``, extended to the seed-averaged and
 ensembled detectors. Test participants never influence their own threshold.
 

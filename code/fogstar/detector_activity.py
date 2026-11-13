@@ -1,10 +1,10 @@
-"""Activity-aware FoG detectors for the full pipeline (notebook 18).
+"""Activity-aware FoG detectors for the full pipeline (notebook 13).
 
 The SVM gets the 97 features plus the predicted activity probabilities of the
-context-based activity classifier of notebook 17 (condition D2). Two versions:
+context-based activity classifier of notebook 09 (condition D2). Two versions:
 ``svm_act`` (no augmentation) and ``svm_rot15_act`` (one rotated copy of each
-training window, as in notebook 09; the copy keeps the predicted activity of its
-original window). Both are combined with the CNN of notebook 08 by averaging.
+training window, as in notebook 07; the copy keeps the predicted activity of its
+original window). Both are combined with the CNN of notebook 06 by averaging.
 
 Leakage rules
 * Outer fold k: the activity classifier for the test participants is trained on

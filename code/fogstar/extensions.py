@@ -1,12 +1,13 @@
-"""Follow-up experiments for notebooks 12-16.
+"""Follow-up experiments (notebooks in notebooks/FoG-STAR and its supplementary/ folder).
 
-12  activity context for FoG *detection* (true and predicted activity, SVM and RF)
-13  activity-specific severity models (route each window to a turning / other model)
-14  severity per episode from episode-level features
-15  personalization: calibrate on a participant's first episode
-16  window length (1, 2, 4 s) for severity estimation
+08  activity context for FoG *detection* (true and predicted activity, SVM and RF)
+S3  activity-specific severity models (route each window to a turning / other model)
+S4  severity per episode from episode-level features
+S5  personalization: calibrate on a participant's first episode
+S6  window length (1, 2, 4 s) for severity estimation
+09  activity classification with temporal context (and its effect downstream)
 
-All evaluations keep participants apart exactly as in notebooks 06-11.
+All evaluations keep participants apart exactly as in notebooks 05-13.
 """
 
 import numpy as np
@@ -26,7 +27,7 @@ ACTIVITY_CODES = {0: "Unlabeled", 1: "Walk", 2: "Sit", 3: "Stand", 4: "Sit-to-st
                   5: "Stand-to-sit", 6: "Turn right", 7: "Turn left"}
 
 
-# =========================================================== 12 detection
+# =========================================================== 08 detection
 def detection_activity_probs(data, features, splits):
     """Predicted activity probabilities for the detection rows without leakage.
 
@@ -91,7 +92,7 @@ def auc_bootstrap(y, groups, p_a, p_b, n_boot=1000, seed=0, metric=roc_auc_score
     return point, np.percentile(diffs, 2.5), np.percentile(diffs, 97.5), (diffs > 0).mean()
 
 
-# =========================================================== 13 routing
+# =========================================================== S3 routing
 def route(names):
     return np.where(np.isin(np.asarray(names), TURN), "turn", "other")
 
@@ -137,7 +138,7 @@ def loso_routed(table, rows, features, mode, seed=0, activity_probs=None, min_ro
     return proba, pd.DataFrame(used, columns=["subject", "group", "model"])
 
 
-# =========================================================== 14 episodes
+# =========================================================== S4 episodes
 def episode_durations():
     """Duration in seconds of every episode (global ids as in ``build_raw_windows``)."""
     ep = _episodes(load_sensor_data())
@@ -184,7 +185,7 @@ def loso_episodes(ep, columns, seed=0):
     return proba
 
 
-# =========================================================== 15 calibration
+# =========================================================== S5 calibration
 def calibration_split(sev, k=1):
     """For participants with more than k episodes: first k episodes (by episode id,
     i.e. recording order) are calibration, the rest test. Returns (calib_rows, test_rows)
@@ -220,7 +221,7 @@ def personalized_predict(table, sev_rows, calib_rows, test_rows, features, weigh
     return proba
 
 
-# =========================================================== 16 windows
+# =========================================================== S6 windows
 def build_windows(win_s, step=STEP):
     """Windows of ``win_s`` seconds (0.5-s step) with features and labels, as in
     notebook 02 / ``data.build_raw_windows`` but for any window length."""
@@ -254,7 +255,7 @@ def build_windows(win_s, step=STEP):
     return table, list(feats.columns)
 
 
-# =========================================================== 17 activity
+# =========================================================== 09 activity
 def context_features(table, features, blocks=((1, 4), (5, 8))):
     """Causal context: mean of each feature over earlier windows of the same recording.
 

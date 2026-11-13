@@ -35,7 +35,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 COMMON = dict(max_epochs=60, patience=8)
 
 STAGE1 = {
-    "A0_baseline_nb06": dict(max_epochs=100, patience=10),  # notebook 06 configuration (first inner split)
+    "A0_baseline_nb06": dict(max_epochs=100, patience=10),  # notebook 05 configuration (first inner split)
     "A1_window_median": dict(epoch_mode="median", reduce_lr=True),
     "A2_window_ensemble": dict(epoch_mode="ensemble", reduce_lr=True),
     "A3_global_median": dict(epoch_mode="median", reduce_lr=True, norm="global"),
@@ -110,7 +110,7 @@ def stage2_variants():
     }
 
 
-# Augmentations, each a callable(X, rng). Parameters as in notebook 05 where applicable.
+# Augmentations, each a callable(X, rng). Parameters as in notebook S2 where applicable.
 AUGS = {
     "rot5": partial(A.rotation, max_angle_deg=5),
     "rot15": partial(A.rotation, max_angle_deg=15),

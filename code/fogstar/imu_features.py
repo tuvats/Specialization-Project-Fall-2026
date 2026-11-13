@@ -1,4 +1,4 @@
-"""FoG-STAR window features shared by notebooks 02 and 05.
+"""FoG-STAR window features shared by notebooks 02 and S2.
 
 Input format: raw[sensor][kind] is an array of shape
 (n_windows, n_samples, 3), with axes ordered x, y, z. Kinds are
