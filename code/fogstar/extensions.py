@@ -28,7 +28,7 @@ ACTIVITY_CODES = {0: "Unlabeled", 1: "Walk", 2: "Sit", 3: "Stand", 4: "Sit-to-st
 
 
 # =========================================================== 08 detection
-def detection_activity_probs(data, features, splits):
+def detection_activity_probs(data, features, splits, mapping=None):
     """Predicted activity probabilities for the detection rows without leakage.
 
     For every outer fold: test rows get an activity RF trained on the training
@@ -38,16 +38,18 @@ def detection_activity_probs(data, features, splits):
     """
     groups = data["subjectID"].to_numpy()
     labelled = ((data["purity"] >= 0.7) & data["activity_name"].isin(S.ACTIVITIES)).to_numpy()
+    classes = S.classes_of(mapping)
+    lab = S.map_labels(data["activity_name"], mapping)
     out = {}
     for k, (train, test) in enumerate(splits, start=1):
         pool = train[labelled[train]]
-        model = S.make_activity_rf().fit(data.iloc[pool][features], data.iloc[pool]["activity_name"])
-        te = S._proba_frame(model, data.iloc[test][features]).set_index(test)
+        model = S.make_activity_rf().fit(data.iloc[pool][features], lab[pool])
+        te = S._proba_frame(model, data.iloc[test][features], classes).set_index(test)
         tr = pd.DataFrame(index=train, columns=te.columns, dtype=float)
         for itr, ite in GroupKFold(4).split(train, groups=groups[train]):
             ipool = train[itr][labelled[train[itr]]]
-            m = S.make_activity_rf().fit(data.iloc[ipool][features], data.iloc[ipool]["activity_name"])
-            tr.loc[train[ite]] = S._proba_frame(m, data.iloc[train[ite]][features]).to_numpy()
+            m = S.make_activity_rf().fit(data.iloc[ipool][features], lab[ipool])
+            tr.loc[train[ite]] = S._proba_frame(m, data.iloc[train[ite]][features], classes).to_numpy()
         out[k] = (tr, te)
     return out
 
@@ -273,67 +275,27 @@ def context_features(table, features, blocks=((1, 4), (5, 8))):
     return pd.concat(parts, axis=1)
 
 
-def tilt_features(table):
-    """Inclination of the back and ankle sensors from the mean acceleration vector
-    (pitch and roll in degrees) and their change versus 2 s earlier."""
-    out = {}
-    for s in ("back", "ankleL", "ankleR"):
-        x, y, z = (table[f"{s}_acc_{a}_mean"] for a in "xyz")
-        out[f"{s}_pitch"] = np.degrees(np.arctan2(x, np.sqrt(y ** 2 + z ** 2)))
-        out[f"{s}_roll"] = np.degrees(np.arctan2(y, z))
-    out = pd.DataFrame(out, index=table.index)
-    prev = out.groupby(table["recording"]).shift(4)
-    return pd.concat([out, (out - prev).add_prefix("d2s_")], axis=1)
-
-
 def fold_assignment(table):
     folds = pd.read_csv(RESULTS_DIR / "folds.csv").set_index("subjectID")["fold"]
     return table["subjectID"].map(folds).to_numpy()
 
 
-def nested_fog_probability(table, features, fold_of):
-    """FoG probability from an RF detector for every window, without leakage.
-
-    {fold: (train_series, test_series)}: test windows from a detector trained on the
-    training participants' detection windows (FoG share > 0.5 or 0), training
-    windows out-of-fold from an inner GroupKFold(4).
-    """
-    det = ((table["fog_share"] > 0.5) | (table["fog_share"] == 0)).to_numpy()
-    y = (table["fog_share"] > 0.5).astype(int).to_numpy()
-    subj = table["subjectID"].to_numpy()
-    out = {}
-    from detection import make_rf as make_det_rf
-    for k in np.unique(fold_of):
-        tr, te = np.flatnonzero(fold_of != k), np.flatnonzero(fold_of == k)
-        m = make_det_rf().fit(table.iloc[tr[det[tr]]][features], y[tr[det[tr]]])
-        test = pd.Series(fog_probability(m, table.iloc[te][features]), index=te)
-        train = pd.Series(np.nan, index=tr)
-        for itr, ite in GroupKFold(4).split(tr, groups=subj[tr]):
-            fit_rows = tr[itr][det[tr[itr]]]
-            mi = make_det_rf().fit(table.iloc[fit_rows][features], y[fit_rows])
-            train.loc[tr[ite]] = fog_probability(mi, table.iloc[tr[ite]][features])
-        out[k] = (train, test)
-    return out
-
-
-def activity_cv(table, cols, fold_of, seed=0, fog_prob=None):
+def activity_cv(table, cols, fold_of, seed=0, mapping=None):
     """Out-of-fold activity probabilities for every window (participant folds).
 
     Trained on labelled windows with purity >= 0.7 of the training participants.
-    ``fog_prob`` (from ``nested_fog_probability``) adds the FoG probability as a feature.
     """
     pool = ((table["purity"] >= 0.7) & table["activity_name"].isin(S.ACTIVITIES)).to_numpy()
-    P = pd.DataFrame(0.0, index=table.index, columns=[f"pact_{a}" for a in S.ACTIVITIES])
+    classes = S.classes_of(mapping)
+    lab = S.map_labels(table["activity_name"], mapping)
+    P = pd.DataFrame(0.0, index=table.index, columns=[f"pact_{a}" for a in classes])
     for k in np.unique(fold_of):
         tr, te = np.flatnonzero(fold_of != k), np.flatnonzero(fold_of == k)
         X_tr, X_te = table.iloc[tr][cols].copy(), table.iloc[te][cols].copy()
-        if fog_prob is not None:
-            X_tr["p_fog"] = fog_prob[k][0].loc[tr].to_numpy()
-            X_te["p_fog"] = fog_prob[k][1].loc[te].to_numpy()
         fit = pool[tr]
         m = RandomForestClassifier(n_estimators=100, class_weight="balanced", min_samples_leaf=2,
-                                   n_jobs=-1, random_state=seed).fit(X_tr[fit], table.iloc[tr[fit]]["activity_name"])
-        P.iloc[te] = S._proba_frame(m, X_te).to_numpy()
+                                   n_jobs=-1, random_state=seed).fit(X_tr[fit], lab[tr[fit]])
+        P.iloc[te] = S._proba_frame(m, X_te, classes).to_numpy()
     return P
 
 
@@ -342,13 +304,13 @@ def smooth_causal(P, table, n=4):
     return P.groupby(table["recording"].to_numpy()).transform(lambda c: c.rolling(n, min_periods=1).mean())
 
 
-def activity_scores(table, P, mask=None):
+def activity_scores(table, P, mask=None, mapping=None):
     """macro-F1 / accuracy on the activity pool (purity >= 0.7, labelled)."""
     from sklearn.metrics import accuracy_score, f1_score
     pool = ((table["purity"] >= 0.7) & table["activity_name"].isin(S.ACTIVITIES)).to_numpy()
     if mask is not None:
         pool = pool & np.asarray(mask)
-    truth = table.loc[pool, "activity_name"].to_numpy()
+    truth = S.map_labels(table.loc[pool, "activity_name"], mapping)
     pred = P.loc[pool].idxmax(axis=1).str.replace("pact_", "").to_numpy()
-    return {"macro_F1": f1_score(truth, pred, labels=S.ACTIVITIES, average="macro", zero_division=0),
+    return {"macro_F1": f1_score(truth, pred, labels=S.classes_of(mapping), average="macro", zero_division=0),
             "accuracy": accuracy_score(truth, pred), "n": int(pool.sum())}

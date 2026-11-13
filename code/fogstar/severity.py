@@ -126,13 +126,35 @@ def one_hot_activity(names):
     return pd.DataFrame({f"act_{a}": (names == a).astype(float).to_numpy() for a in ACTIVITIES})
 
 
+# Merged activity classes (supplementary S8). Each maps the 7 annotated activities to fewer classes.
+MERGES = {
+    "7 classes": {a: a for a in ACTIVITIES},
+    "5 classes": {"Walk": "Walk", "Turn left": "Turn left", "Turn right": "Turn right", "Stand": "Stand",
+                  "Sit": "Sit/transition", "Sit-to-stand": "Sit/transition", "Stand-to-sit": "Sit/transition"},
+    "4 classes": {"Walk": "Walk", "Turn left": "Turn", "Turn right": "Turn", "Stand": "Stand",
+                  "Sit": "Sit/transition", "Sit-to-stand": "Sit/transition", "Stand-to-sit": "Sit/transition"},
+}
+
+
+def classes_of(mapping=None):
+    if mapping is None:
+        return list(ACTIVITIES)
+    return list(dict.fromkeys(mapping[a] for a in ACTIVITIES))
+
+
+def map_labels(names, mapping=None):
+    names = pd.Series(np.asarray(names))
+    return names.to_numpy() if mapping is None else names.map(mapping).to_numpy()
+
+
 def activity_pool(table):
     """Windows used to train activity classifiers (purity >= 0.7, labelled; as notebook 03)."""
     return table[(table["purity"] >= 0.7) & (table["activity_name"].isin(ACTIVITIES))]
 
 
-def _proba_frame(model, X):
-    p = pd.DataFrame(0.0, index=range(len(X)), columns=[f"pact_{a}" for a in ACTIVITIES])
+def _proba_frame(model, X, classes=None):
+    classes = ACTIVITIES if classes is None else classes
+    p = pd.DataFrame(0.0, index=range(len(X)), columns=[f"pact_{a}" for a in classes])
     proba = model.predict_proba(X)
     for j, c in enumerate(model.classes_):
         p[f"pact_{c}"] = proba[:, j]
@@ -140,7 +162,7 @@ def _proba_frame(model, X):
 
 
 def predicted_activity_by_subject(table, features, train_rows, force=False,
-                                  cache_name="severity_activity_probs.pkl"):
+                                  cache_name="severity_activity_probs.pkl", mapping=None):
     """Activity probabilities without leakage, cached to disk.
 
     Returns ``{subject: (test_probs, train_probs)}`` where ``test_probs`` covers
@@ -153,26 +175,28 @@ def predicted_activity_by_subject(table, features, train_rows, force=False,
     if path.exists() and not force:
         return pd.read_pickle(path)
     pool = activity_pool(table)
+    classes = classes_of(mapping)
+    lab = lambda d: map_labels(d["activity_name"], mapping)
     out = {}
     for s in table["subjectID"].unique():
         pool_s = pool[pool["subjectID"] != s]
-        model = make_activity_rf().fit(pool_s[features], pool_s["activity_name"])
+        model = make_activity_rf().fit(pool_s[features], lab(pool_s))
         test_idx = table.index[table["subjectID"] == s]
-        test = _proba_frame(model, table.loc[test_idx, features]).set_index(test_idx)
+        test = _proba_frame(model, table.loc[test_idx, features], classes).set_index(test_idx)
         rows = np.asarray([r for r in train_rows if table.at[r, "subjectID"] != s])
         train = pd.DataFrame(index=rows, columns=test.columns, dtype=float)
         subjects = pool_s["subjectID"].to_numpy()
         for _, held in GroupKFold(5).split(pool_s, groups=subjects):
             held_subjects = set(subjects[held])
-            inner = make_activity_rf().fit(pool_s[~pool_s["subjectID"].isin(held_subjects)][features],
-                                           pool_s[~pool_s["subjectID"].isin(held_subjects)]["activity_name"])
+            fit_rows = pool_s[~pool_s["subjectID"].isin(held_subjects)]
+            inner = make_activity_rf().fit(fit_rows[features], lab(fit_rows))
             r = rows[table.loc[rows, "subjectID"].isin(held_subjects).to_numpy()]
             if len(r):
-                train.loc[r] = _proba_frame(inner, table.loc[r, features]).to_numpy()
+                train.loc[r] = _proba_frame(inner, table.loc[r, features], classes).to_numpy()
         # FoG participants without labelled pool windows (none expected) fall back to the outer model
         missing = train.index[train.isna().any(axis=1)]
         if len(missing):
-            train.loc[missing] = _proba_frame(model, table.loc[missing, features]).to_numpy()
+            train.loc[missing] = _proba_frame(model, table.loc[missing, features], classes).to_numpy()
         out[s] = (test, train)
         print(f"activity model without {s} done", flush=True)
     pd.to_pickle(out, path)

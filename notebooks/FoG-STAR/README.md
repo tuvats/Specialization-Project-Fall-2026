@@ -46,6 +46,10 @@ Experiments that support the discussion but are not needed for the main results.
 | `S5_severity_personalization` | Calibrating the severity model on a participant's first episodes |
 | `S6_severity_window_length` | 1-, 2- and 4-s windows for severity |
 | `S7_activity_tuning` | Nested hyperparameter tuning and class weights for activity classification |
+| `S8_activity_merged_classes` | 7 vs 5 vs 4 activity classes, and their effect on detection and severity (keep 7) |
+| `S9_activity_filtering_features` | Heartbeat check, 15-Hz low-pass, 59 extra features, feature selection (no gain) |
+| `S10_detection_postprocessing_episodes` | Requiring consecutive FoG windows; episode-level detection metrics (comparison with Borzì et al. 2025) |
+| `S11_severity_hierarchical` | Moving-vs-akinesia then shuffling-vs-trembling severity (worse than flat; comparison with Ielo et al. 2026) |
 
 ## `archive/`
 
