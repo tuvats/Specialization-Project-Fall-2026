@@ -187,14 +187,16 @@ class CNNDetector(ClassifierMixin, BaseEstimator):
     """
 
     def __init__(self, norm="window", arch="baseline", epoch_mode="first",
-                 sensors=("ankleL", "ankleR", "back", "wrist"), magnitudes=False,
+                 sensors=("ankleL", "ankleR", "back", "wrist"), kinds=("acc", "gyro"), magnitudes=False,
                  hybrid=False, augment=None, filters=16, kernel_size=17, dense_units=10,
                  dropout=0.3, learning_rate=1e-3, batch_size=512, max_epochs=100,
-                 patience=10, reduce_lr=False, random_state=0, verbose=0):
+                 patience=10, reduce_lr=False, weight_decay=None, random_state=0, verbose=0):
         self.norm = norm
         self.arch = arch
         self.epoch_mode = epoch_mode
         self.sensors = sensors
+        self.kinds = kinds
+        self.weight_decay = weight_decay
         self.magnitudes = magnitudes
         self.hybrid = hybrid
         self.augment = augment
@@ -219,7 +221,8 @@ class CNNDetector(ClassifierMixin, BaseEstimator):
 
     def _transform(self, raw24):
         """Channel selection (+ magnitudes) of interpolated 24-channel windows."""
-        raw = raw24[:, :, channel_index(self.sensors)]
+        cols = [i for i in channel_index(self.sensors) if SIGNAL_COLUMNS[i].split("_")[1] in self.kinds]
+        raw = raw24[:, :, cols]
         return add_magnitudes(raw) if self.magnitudes else raw
 
     def _fit_norm(self, raw):
@@ -238,6 +241,8 @@ class CNNDetector(ClassifierMixin, BaseEstimator):
     def _normalize(self, raw):
         if self.norm == "global":
             return ((raw - self.mu_) / self.sd_).astype(np.float32)
+        if self.norm == "mean":       # Borzi et al.: remove each window's mean only (amplitude kept)
+            return (raw - raw.mean(axis=1, keepdims=True)).astype(np.float32)
         z = (raw - raw.mean(axis=1, keepdims=True)) / np.maximum(raw.std(axis=1, keepdims=True), 1e-6)
         if self.norm == "window":
             return z.astype(np.float32)
@@ -283,6 +288,17 @@ class CNNDetector(ClassifierMixin, BaseEstimator):
                 h = L.MaxPooling1D(2)(h)
                 h = L.Dropout(self.dropout)(h)
             h = L.GlobalAveragePooling1D()(h)
+        elif self.arch == "borzi":
+            # Borzi et al. (2025, J Parkinsons Dis; github.com/Lu1g1n0): 4 causal conv layers + GAP
+            reg = tf.keras.regularizers.l2(1e-3)
+            conv = lambda f, k: L.Conv1D(f, k, padding="causal", activation="relu", kernel_regularizer=reg)
+            h = L.Dropout(self.dropout)(conv(16, 9)(inp))
+            h = L.Dropout(self.dropout)(conv(16, 7)(h))
+            h = L.MaxPooling1D(4)(h)
+            h = L.Dropout(self.dropout)(conv(24, 5)(h))
+            h = L.MaxPooling1D(3)(h)
+            h = conv(24, 5)(h)
+            h = L.GlobalAveragePooling1D()(h)
         elif self.arch == "light":
             # Lightweight two-block CNN in the spirit of Borzi et al. (2025a)
             h = L.Conv1D(8, 9, padding="same", activation="relu")(inp)
@@ -302,8 +318,9 @@ class CNNDetector(ClassifierMixin, BaseEstimator):
             h = L.Dropout(self.dropout)(h)
         out = L.Dense(1, activation="sigmoid")(h)
         model = tf.keras.Model(inputs if self.hybrid else inp, out)
-        model.compile(optimizer=tf.keras.optimizers.Adam(self.learning_rate),
-                      loss="binary_crossentropy")
+        opt = (tf.keras.optimizers.AdamW(self.learning_rate, weight_decay=self.weight_decay)
+               if self.weight_decay else tf.keras.optimizers.Adam(self.learning_rate))
+        model.compile(optimizer=opt, loss="binary_crossentropy")
         return model
 
     def _train(self, raw, feats, y, w, epochs, seed, valid=None):

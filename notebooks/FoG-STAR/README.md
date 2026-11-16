@@ -51,6 +51,7 @@ Experiments that support the discussion but are not needed for the main results.
 | `S10_detection_postprocessing_episodes` | Requiring consecutive FoG windows; episode-level detection metrics (comparison with Borzì et al. 2025) |
 | `S11_severity_hierarchical` | Moving-vs-akinesia then shuffling-vs-trembling severity (worse than flat; comparison with Ielo et al. 2026) |
 | `S12_activity_transformer` | Transformer over the sequence of the last 16 windows for activity classification (clearly worse than the RF with context) |
+| `S13_cnn_borzi_comparison` | The CNN choices of Borzì et al. (2025) in our evaluation, and their 11/6 evaluation on 20 matching splits |
 
 ## `archive/`
 
