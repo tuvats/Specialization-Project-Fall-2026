@@ -50,6 +50,7 @@ Experiments that support the discussion but are not needed for the main results.
 | `S9_activity_filtering_features` | Heartbeat check, 15-Hz low-pass, 59 extra features, feature selection (no gain) |
 | `S10_detection_postprocessing_episodes` | Requiring consecutive FoG windows; episode-level detection metrics (comparison with Borzì et al. 2025) |
 | `S11_severity_hierarchical` | Moving-vs-akinesia then shuffling-vs-trembling severity (worse than flat; comparison with Ielo et al. 2026) |
+| `S12_activity_transformer` | Transformer over the sequence of the last 16 windows for activity classification (clearly worse than the RF with context) |
 
 ## `archive/`
 
