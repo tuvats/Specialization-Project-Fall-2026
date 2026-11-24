@@ -58,23 +58,35 @@ def detection_design(data, rows, features, condition, probs=None):
     X = data.iloc[rows][features].reset_index(drop=True)
     true_act = S.one_hot_activity(data.iloc[rows]["activity_name"])
     pred_act = None if probs is None else probs.loc[rows].reset_index(drop=True).astype(float)
-    return {"D0": lambda: X,
-            "D1": lambda: pd.concat([X, true_act], axis=1),
-            "D2": lambda: pd.concat([X, pred_act], axis=1),
-            "A_true": lambda: true_act,
-            "A_pred": lambda: pred_act}[condition]()
+    return {
+        "D0": lambda: X,
+        "D1": lambda: pd.concat([X, true_act], axis=1),
+        "D2": lambda: pd.concat([X, pred_act], axis=1),
+        "A_true": lambda: true_act,
+        "A_pred": lambda: pred_act
+    }[condition]()
 
 
 def detection_cv(data, features, splits, condition, factory, act_probs=None):
     y = data["y"].to_numpy()
     p = np.full(len(y), np.nan)
+
     for k, (train, test) in enumerate(splits, start=1):
         probs = None
         if act_probs is not None:
             tr_p, te_p = act_probs[k]
             probs = pd.concat([tr_p, te_p])
-        model = factory().fit(detection_design(data, train, features, condition, probs), y[train])
-        p[test] = fog_probability(model, detection_design(data, test, features, condition, probs))
+
+        model = factory().fit(
+            detection_design(data, train, features, condition, probs), 
+            y[train]
+        )
+
+        p[test] = fog_probability(
+            model, 
+            detection_design(data, test, features, condition, probs)
+        )
+        
     return p
 
 
