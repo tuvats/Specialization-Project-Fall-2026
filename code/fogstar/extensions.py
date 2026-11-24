@@ -66,13 +66,23 @@ def detection_design(data, rows, features, condition, probs=None):
 def detection_cv(data, features, splits, condition, factory, act_probs=None):
     y = data["y"].to_numpy()
     p = np.full(len(y), np.nan)
+
     for k, (train, test) in enumerate(splits, start=1):
         probs = None
         if act_probs is not None:
             tr_p, te_p = act_probs[k]
             probs = pd.concat([tr_p, te_p])
-        model = factory().fit(detection_design(data, train, features, condition, probs), y[train])
-        p[test] = fog_probability(model, detection_design(data, test, features, condition, probs))
+
+        model = factory().fit(
+            detection_design(data, train, features, condition, probs), 
+            y[train]
+        )
+
+        p[test] = fog_probability(
+            model, 
+            detection_design(data, test, features, condition, probs)
+        )
+        
     return p
 
 

@@ -42,6 +42,31 @@ def detection_metrics(truth, probability, threshold=THRESHOLD):
         "TN": int(tn), "FP": int(fp), "FN": int(fn), "TP": int(tp),
     }
 
+# Define a function to calculate the ROC-AUC for each held-out participant fold.
+def auc_by_fold(truth, probabilities, splits):
+    """Calculate ROC-AUC on each held-out participant fold."""
+    return [
+        roc_auc_score(truth[test], probabilities[test])
+        for _, test in splits
+    ]
+
+# Calculate sensitivity at a given specificity level using the ROC curve.
+# Sensitivity: The proportion of actual FoG windows correctly identified.
+# Specificity: The proportion of non-FoG windows correctly identified.
+def sens_at_spec(truth, p, spec=0.90):
+    fpr, tpr, _ = roc_curve(truth, p)
+    return tpr[np.searchsorted(fpr, 1 - spec, side="right") - 1]
+
+
+# Collect the evaluation metrics for each model's predictions, 
+# including AUC, average precision, F1 score, sensitivity, specificity, and fold-wise AUC statistics.
+def summarize_predictions(name, truth, p, splits, seed=0):
+    m = detection_metrics(truth, p)
+    folds = auc_by_fold(truth, p, splits)
+    return {"model": name, "seed": seed, "AUC": m["ROC_AUC"], "AP": m["average_precision"],
+            "F1@0.5": m["F1"], "sens@0.5": m["sensitivity"], "spec@0.5": m["specificity"],
+            "sens@spec0.90": sens_at_spec(truth, p), "fold_mean_AUC": np.mean(folds), "fold_std_AUC": np.std(folds)}
+
 
 def fog_probability(fitted, X):
     positive = int(np.flatnonzero(np.asarray(fitted.classes_) == 1)[0])
