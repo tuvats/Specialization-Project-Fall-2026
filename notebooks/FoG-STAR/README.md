@@ -2,7 +2,9 @@
 
 Research question: *does activity context improve sensor-based estimation of FoG severity compared with a model that does not use activity information?*
 
-The notebooks follow the pipeline: data → activity classification → FoG detection → severity estimation → full system. Each notebook ends with a summary of its results. Shared code is in `code/fogstar/`; all generated files go to `results/fogstar/` (not in git).
+The pipeline starts with 2-second IMU windows and runs in two stages. An RBF-SVM, a 1D CNN, or an ensemble detects freezing of gait (FoG), then a random forest grades detected windows as shuffling, trembling, or akinesia. The temporal activity classifier uses the previous 8 seconds of features. Notebook 11 tests whether adding its activity probabilities to the detector, the severity model, or both improves the full pipeline.
+
+Shared code is in `code/fogstar/`. Generated results are stored locally in `results/fogstar/`.
 
 ## Main notebooks (run in this order)
 
@@ -12,25 +14,27 @@ The notebooks follow the pipeline: data → activity classification → FoG dete
 | 02 | `02_windows_and_features` | 2-s windows (0.5-s step), 97 features → `windows_features.csv` | ~5 min |
 | 03 | `03_activity_classification` | Random forest, 7 activities, participant folds | ~2 min |
 | 04 | `04_activity_model_comparison` | RF, gradient boosting, SVM, logistic regression; sensors; effect of FoG | ~10 min |
-| 05 | `05_detection_model_comparison` | FoG detection: RF, RBF-SVM, 1D CNN (original CNN) | ~1 h |
-| 06 | `06_cnn_detection` | Improved CNN (training fixes, normalization, architecture, sensors, seeds); SVM + CNN | reads results* |
-| 07 | `07_detection_augmentation` | Augmentation and ROS/SMOTE for detection (RF, SVM, CNN) | reads results* |
-| 08 | `08_detection_activity_context` | Detection with annotated vs predicted activity | ~20 min |
-| 09 | `09_activity_temporal_context` | Activity classification with context of the previous 8 s, and its effect on FoG detection | ~30 min |
-| 10 | `10_severity_estimation` | The severity model with M0/M1/M2 under perfect detection (three seeds, three models, bootstrap) | ~1 h first run, minutes when cached |
-| 12 | `12_severity_within_participant` | Severity within vs between participants | ~10 min |
-| 13 | `13_full_pipeline` | **Main result:** complete system (detection → severity) with vs without activity context; nine detectors, nested 80% thresholds | ~15 min (needs*) |
+| 05 | `05_cnn_detection` | CNN training, normalization, architecture and sensor comparisons, plus an RBF-SVM + CNN ensemble | reads script results |
+| 06 | `06_detection_augmentation` | Raw-signal augmentation and ROS/SMOTE for RF, SVM, and CNN detection | reads script results |
+| 07 | `07_detection_activity_context` | FoG detection without activity, with annotated activity, and with predicted activity probabilities | ~20 min |
+| 08 | `08_activity_temporal_context` | Activity classification using the previous 8 seconds and its effect on FoG detection | ~30 min |
+| 09 | `09_severity_estimation` | Grades known FoG windows with IMU features alone (M0), annotated activity (M1), or predicted activity (M2) | ~1 h first run, minutes when cached |
+| 10 | `10_severity_within_participant` | Compares severity estimation within participants and on held-out participants | ~10 min |
+| 11 | `11_full_pipeline` | Compares detection and severity estimation with and without predicted activity, using nested thresholds targeting 80% sensitivity | ~15 min after prerequisites |
 
-\* Long computations run as scripts in `code/fogstar/` (from that folder, with the project environment):
+## Generating results for the main notebooks
+
+Run notebook 02 first to generate the window feature table. Run the commands below from `code/fogstar/` with the project environment active.
 
 | Script | Needed by | Run time |
 |---|---|---|
-| `python cnn_experiments.py stage1 stage2 seeds augment` | 06, 07, 13 | ~5 h |
-| `python cnn_experiments.py svm_augment` | 07, 13 | ~3 h |
-| `python nested_thresholds.py svm svm_rot15 cnn combine` | 13 | ~1.5 h |
-| `python detector_activity.py outer inner combine` | 13 | ~2 h |
+| `python cnn_experiments.py stage1 stage2 seeds` | 05, 06, 11 | |
+| `python cnn_experiments.py augment` | 06 | |
+| `python cnn_experiments.py svm_augment` | 06, 11 | ~3 h |
+| `python nested_thresholds.py svm svm_rot15 cnn combine` | 11 | ~1.5 h |
+| `python detector_activity.py outer inner combine` | 11 | ~2 h |
 
-Notebook 06 must be run before 13 (it writes `detection_oof_cnn_best.csv`).
+The CNN stages and augmentation take about five hours in total. Before running notebook 11, run notebooks 02, 05, 06, 08, and 09. Run the threshold and activity-aware detector commands after notebook 05, which generates `detection_oof_baselines.csv` through the baseline helper and exports `detection_oof_cnn_best.csv`.
 
 ## `supplementary/`
 
@@ -50,6 +54,8 @@ Experiments that support the discussion but are not needed for the main results.
 | `S10_detection_postprocessing_episodes` | Requiring consecutive FoG windows; episode-level detection metrics (comparison with Borzì et al. 2025) |
 | `S11_severity_hierarchical` | Moving-vs-akinesia then shuffling-vs-trembling severity (worse than flat; comparison with Ielo et al. 2026) |
 | `S12_activity_transformer` | Transformer over the sequence of the last 16 windows for activity classification (clearly worse than the RF with context) |
+| `S12_windows_and_features` | Windowing and feature extraction |
+| `S13_activity_model_comparison_with_HGBC` | Activity model comparison including histogram-based gradient boosting |
 | `S13_cnn_borzi_comparison` | The CNN choices of Borzì et al. (2025) in our evaluation, and their 11/6 evaluation on 20 matching splits |
 | `S14_severity_augmentation` | Rotation and scaling augmentation of the severity training windows (no gain) |
 
@@ -60,4 +66,4 @@ Experiments that support the discussion but are not needed for the main results.
 ## Notes
 
 - Run notebooks with the project kernel (`specialization-project-2026`, i.e. the `.venv`). From the command line pass `--ExecutePreprocessor.kernel_name=specialization-project-2026`; the plain `python3` kernel may resolve to another Python with other library versions and give different numbers.
-- All evaluations keep participants apart (5 shared participant folds, saved in `results/fogstar/folds.csv`; leave-one-subject-out for severity).
+- The main activity and detection experiments use five shared participant folds saved in `results/fogstar/folds.csv`. Notebook 09 uses leave-one-subject-out for severity. Notebook 10 also evaluates within-participant performance, grouping windows by episode.
