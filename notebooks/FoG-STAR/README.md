@@ -16,22 +16,21 @@ The notebooks follow the pipeline: data → activity classification → FoG dete
 | 06 | `06_cnn_detection` | Improved CNN (training fixes, normalization, architecture, sensors, seeds); SVM + CNN | reads results* |
 | 07 | `07_detection_augmentation` | Augmentation and ROS/SMOTE for detection (RF, SVM, CNN) | reads results* |
 | 08 | `08_detection_activity_context` | Detection with annotated vs predicted activity | ~20 min |
-| 09 | `09_activity_temporal_context` | Activity classification with context of the previous 8 s; effect on detection and severity | ~30 min |
-| 10 | `10_severity_estimation` | Severity framework: M0/M1/M2, oracle detection and full pipeline, bootstrap | ~45 min |
-| 11 | `11_severity_improvements` | Three seeds, augmentation for severity, better detectors, nested 80% thresholds | ~45 min (needs*) |
+| 09 | `09_activity_temporal_context` | Activity classification with context of the previous 8 s, and its effect on FoG detection | ~30 min |
+| 10 | `10_severity_estimation` | The severity model with M0/M1/M2 under perfect detection (three seeds, three models, bootstrap) | ~1 h first run, minutes when cached |
 | 12 | `12_severity_within_participant` | Severity within vs between participants | ~10 min |
-| 13 | `13_full_pipeline` | **Main result:** complete system with vs without activity context | ~15 min (needs*) |
+| 13 | `13_full_pipeline` | **Main result:** complete system (detection → severity) with vs without activity context; nine detectors, nested 80% thresholds | ~15 min (needs*) |
 
 \* Long computations run as scripts in `code/fogstar/` (from that folder, with the project environment):
 
 | Script | Needed by | Run time |
 |---|---|---|
-| `python cnn_experiments.py stage1 stage2 seeds augment` | 06, 07, 11, 13 | ~5 h |
-| `python cnn_experiments.py svm_augment` | 07, 11, 13 | ~3 h |
-| `python nested_thresholds.py svm svm_rot15 cnn combine` | 11, 13 | ~1.5 h |
+| `python cnn_experiments.py stage1 stage2 seeds augment` | 06, 07, 13 | ~5 h |
+| `python cnn_experiments.py svm_augment` | 07, 13 | ~3 h |
+| `python nested_thresholds.py svm svm_rot15 cnn combine` | 13 | ~1.5 h |
 | `python detector_activity.py outer inner combine` | 13 | ~2 h |
 
-Notebook 06 must be run before 11 and 13 (it writes `detection_oof_cnn_best.csv`).
+Notebook 06 must be run before 13 (it writes `detection_oof_cnn_best.csv`).
 
 ## `supplementary/`
 
@@ -52,6 +51,7 @@ Experiments that support the discussion but are not needed for the main results.
 | `S11_severity_hierarchical` | Moving-vs-akinesia then shuffling-vs-trembling severity (worse than flat; comparison with Ielo et al. 2026) |
 | `S12_activity_transformer` | Transformer over the sequence of the last 16 windows for activity classification (clearly worse than the RF with context) |
 | `S13_cnn_borzi_comparison` | The CNN choices of Borzì et al. (2025) in our evaluation, and their 11/6 evaluation on 20 matching splits |
+| `S14_severity_augmentation` | Rotation and scaling augmentation of the severity training windows (no gain) |
 
 ## `archive/`
 

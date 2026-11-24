@@ -1,4 +1,4 @@
-"""Nested 80 %-sensitivity thresholds for the improved detectors (notebook 11).
+"""Nested 80 %-sensitivity thresholds for the improved detectors (notebook 13).
 
 For every outer fold of the shared detection folds, each detector is refitted
 with an inner GroupKFold(4) over the TRAINING participants only. The inner

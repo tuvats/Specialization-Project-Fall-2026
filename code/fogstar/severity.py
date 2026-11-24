@@ -224,7 +224,7 @@ def design(table, rows, features, condition, act_probs=None):
     """Input matrix for ``rows`` (table indices) under a condition.
 
     M0 features only; M1 + one-hot true activity; M2 + predicted activity
-    probabilities (``act_probs`` indexed like ``rows``); A_true / A_pred activity only.
+    probabilities (``act_probs`` indexed like ``rows``).
     """
     X = table.loc[rows, features].reset_index(drop=True)
     true_act = one_hot_activity(table.loc[rows, "activity_name"])
@@ -233,8 +233,6 @@ def design(table, rows, features, condition, act_probs=None):
         "M0": lambda: X,
         "M1": lambda: pd.concat([X, true_act], axis=1),
         "M2": lambda: pd.concat([X, pred_act], axis=1),
-        "A_true": lambda: true_act,
-        "A_pred": lambda: pred_act,
     }[condition]()
 
 
@@ -301,6 +299,34 @@ def loso_predict(table, train_rows, predict_rows, features, condition, model_fac
         for j, c in enumerate(model.classes_):
             proba[te_mask, int(c) - 1] = p[:, j]
     return proba
+
+
+def loso_seeds(table, train_rows, predict_rows, features, condition, model_factory, seeds,
+               activity_probs=None, augmented_by_seed=None, cache=None, force=False):
+    """``loso_predict`` for several seeds; returns the list of per-seed probabilities.
+
+    Averaging the returned list over seeds equals one larger forest. With
+    ``cache`` (a short name) each seed's probabilities are saved as
+    ``results/fogstar/severity_cache/<cache>_s<seed>.npy`` and reused; pass
+    ``force=True`` after changing data, features or the model. ``augmented_by_seed``
+    maps a seed to the ``augmented`` argument of ``loso_predict``.
+    """
+    folder = RESULTS_DIR / "severity_cache"
+    out = []
+    for seed in seeds:
+        path = None if cache is None else folder / f"{cache}_s{seed}.npy"
+        if path is not None and path.exists() and not force:
+            p = np.load(path)
+            assert p.shape == (len(predict_rows), 3), f"stale cache {path}"
+        else:
+            aug = () if augmented_by_seed is None else augmented_by_seed[seed]
+            p = loso_predict(table, train_rows, predict_rows, features, condition, model_factory,
+                             activity_probs=activity_probs, seed=seed, augmented=aug)
+            if path is not None:
+                folder.mkdir(parents=True, exist_ok=True)
+                np.save(path, p)
+        out.append(p)
+    return out
 
 
 def episode_cv_predict(table, rows, features, condition, model_factory, act_frame=None,

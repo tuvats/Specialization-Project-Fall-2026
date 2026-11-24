@@ -60,9 +60,7 @@ def detection_design(data, rows, features, condition, probs=None):
     pred_act = None if probs is None else probs.loc[rows].reset_index(drop=True).astype(float)
     return {"D0": lambda: X,
             "D1": lambda: pd.concat([X, true_act], axis=1),
-            "D2": lambda: pd.concat([X, pred_act], axis=1),
-            "A_true": lambda: true_act,
-            "A_pred": lambda: pred_act}[condition]()
+            "D2": lambda: pd.concat([X, pred_act], axis=1)}[condition]()
 
 
 def detection_cv(data, features, splits, condition, factory, act_probs=None):
