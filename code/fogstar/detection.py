@@ -392,12 +392,14 @@ class CNNDetector(ClassifierMixin, BaseEstimator):
             splits = splits[:1]
         sub = lambda A, i: None if A is None else A[i]
         epochs, self.inner_models_ = [], []
+        self.inner_histories_ = []
         for k, (tr, va) in enumerate(splits):
             model, hist = self._train(
                 raw[tr], sub(feats, tr), y[tr], sample_weights(y[tr], groups[tr]),
                 self.max_epochs, self.random_state + k,
                 valid=(raw[va], sub(feats, va), y[va], sample_weights(y[va], groups[va])))
             epochs.append(int(np.argmin(hist["val_loss"]) + 1))
+            self.inner_histories_.append(hist)
             if self.epoch_mode == "ensemble":
                 self.inner_models_.append(model)
         self.inner_epochs_ = epochs
