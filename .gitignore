@@ -73,6 +73,7 @@ report/
 # ---------------------------------------------------------------
 notebooks/weargait/
 notebooks/scafa/
+notebooks/dabi/
 code/dabi/
 code/other/
 code/scafa/
