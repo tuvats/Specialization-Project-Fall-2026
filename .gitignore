@@ -67,3 +67,13 @@ desktop.ini
 # Report drafts (kept locally, not tracked)
 # ---------------------------------------------------------------
 report/
+
+# ---------------------------------------------------------------
+# Other datasets
+# ---------------------------------------------------------------
+notebooks/weargait/
+notebooks/scafa/
+code/dabi/
+code/other/
+code/scafa/
+code/weargait/
